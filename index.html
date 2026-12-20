@@ -424,14 +424,14 @@
   <!-- Soru sorulmadan video sahnesi yüklenmez ve görünmez -->
   <section class="stage-wrap" id="stage-wrap" hidden>
     <div class="video-box">
-      <iframe
+      <video
         id="yt-player"
-        title="NBA QA Video Kesiti"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
+        controls
+        autoplay
+        playsinline
         hidden
-      ></iframe>
+        style="width:100%;height:100%;object-fit:contain;background:#0b1120;"
+      ></video>
       <div class="overlay-curtain" id="overlay-curtain" hidden>
         <img src="assets/silhouette.png" alt="">
         <span class="curtain-label" id="curtain-label" hidden>Katalogdan en uygun kesit seçiliyor...</span>
@@ -544,26 +544,15 @@ function loadSegmentInPlayer(clip) {
     clearTimeout(segmentEndTimer);
     segmentEndTimer = null;
   }
-  const startS = clip.start_s ?? clip.start_seconds ?? 0;
-  const endS = clip.end_s ?? clip.end_seconds ?? (startS + 14);
-  const vbox = document.querySelector(".video-box");
-  if (vbox && clip.video_id) {
-    vbox.style.backgroundImage = `url("https://i.ytimg.com/vi/${encodeURIComponent(clip.video_id)}/hqdefault.jpg")`;
-    vbox.style.backgroundSize = "cover";
-    vbox.style.backgroundPosition = "center";
-  }
-  const iframe = document.getElementById("yt-player");
-  iframe.style.opacity = "0";
-  iframe.onload = () => { iframe.style.opacity = "1"; };
-  iframe.hidden = false;
-  iframe.src = buildEmbedUrl(clip.video_id, startS, endS);
+  const video = document.getElementById("yt-player");
+  const src = clip.video_path || `videos/${clip.clip_id}.mp4`;
+  video.hidden = false;
+  video.style.opacity = "1";
+  video.src = src;
+  video.currentTime = 0;
+  video.onended = () => finishSegmentCleanly();
+  video.play().catch(() => {});
   hideWaitingTransition();
-
-  // YouTube end parametresi kesiti durdurduğunda öneri ekranı yerine temiz silüet perdesini göster
-  const clipDurationMs = Math.max(4, endS - startS) * 1000 + 1400;
-  segmentEndTimer = setTimeout(() => {
-    finishSegmentCleanly();
-  }, clipDurationMs);
 }
 
 function finishSegmentCleanly() {
@@ -571,11 +560,9 @@ function finishSegmentCleanly() {
     clearTimeout(segmentEndTimer);
     segmentEndTimer = null;
   }
-  const iframe = document.getElementById("yt-player");
-  if (iframe && iframe.contentWindow) {
-    try {
-      iframe.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}', "*");
-    } catch (_) {}
+  const video = document.getElementById("yt-player");
+  if (video) {
+    video.pause();
   }
   const curtain = document.getElementById("overlay-curtain");
   curtain.classList.remove("deciding");
@@ -711,9 +698,11 @@ document.getElementById("inline-replay").addEventListener("click", replayCurrent
 document.getElementById("reset-home").addEventListener("click", e => {
   e.preventDefault();
   if (segmentEndTimer) clearTimeout(segmentEndTimer);
-  const iframe = document.getElementById("yt-player");
-  iframe.src = "about:blank";
-  iframe.hidden = true;
+  const video = document.getElementById("yt-player");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.hidden = true;
   currentClip = null;
   document.getElementById("stage-wrap").hidden = true;
   document.body.classList.remove("has-result");

@@ -29,6 +29,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 INDEX_HTML_PATH = ROOT_DIR / "index.html"
 CATALOG_PATH = ROOT_DIR / "catalog.json"
 ASSETS_DIR = ROOT_DIR / "assets"
+VIDEOS_DIR = ROOT_DIR / "videos"
 
 app = FastAPI(title="NBA QA", version="2.0.0")
 
@@ -41,6 +42,9 @@ app.add_middleware(
 
 if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
+
+if VIDEOS_DIR.exists():
+    app.mount("/videos", StaticFiles(directory=str(VIDEOS_DIR)), name="videos")
 
 router_engine = NbaQaRouter(catalog_path=CATALOG_PATH)
 

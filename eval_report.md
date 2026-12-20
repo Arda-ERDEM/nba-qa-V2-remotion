@@ -1,6 +1,6 @@
 # Eval Raporu — `251478104-nba-qa` (Ödev 9: Decision, not Generate)
 
-- **Tarih:** 2026-12-10
+- **Tarih:** 2026-12-19
 - **Katalog Büyüklüğü:** 53 damıtılmış klip (`catalog.json`, tüm kesitler `10–60 sn` aralığında, `0` yerel video)
 - **Altın Test Seti:** 40 soru (`tests/golden_eval.json`)
 - **Top-1 Doğruluk:** **%97.5** (39 / 40) · *(Kabul Eşiği: ≥ %75.0 — GEÇTİ)*
@@ -8,7 +8,7 @@
 - **Saldırı / Alan Dışı Güvenli Fallback Başarısı:** **%100.0**
 - **Toplam Fallback Oranı:** **%25.0**
 - **Katman Dağılımı:** `keyword`: **%75.0** · `llm`: **%0.0** · `fallback`: **%25.0**
-- **Gecikme (Latency):** Ortalama **2.09 ms** · **p95: 4.841 ms** *(Kabul Eşiği: < 2500 ms)*
+- **Gecikme (Latency):** Ortalama **2.986 ms** · **p95: 7.712 ms** *(Kabul Eşiği: < 2500 ms)*
 - **Sorgu Başına Ortalama Token & Maliyet:** **0.0 token / sorgu** · **$0.000000 / sorgu** *(Toplam 40 sorgu maliyeti: $0.000000 ≤ $0.01 eşiği)*
 
 ---
@@ -28,8 +28,8 @@
 
 | Yönlendirici | Top-1 (%) | Geçersiz ID (%) | Ortalama Gecikme | p95 Gecikme | Ort. Token / Sorgu | Sorgu Başına Maliyet ($) |
 |---|---:|---:|---:|---:|---:|---:|
-| Yalnızca Basit Anahtar Kelime (Alt-Dizgi Baz Model) | %85.0 | %0.0 | 0.282 ms | 0.591 ms | 0.0 | $0.000000 |
-| JEV System One (NLP Polarite + BM25 + N-Gram + Fuzzy) | %97.5 | %0.0 | 2.09 ms | 4.841 ms | 0.0 | $0.000000 |
+| Yalnızca Basit Anahtar Kelime (Alt-Dizgi Baz Model) | %85.0 | %0.0 | 0.336 ms | 0.693 ms | 0.0 | $0.000000 |
+| JEV System One (NLP Polarite + BM25 + N-Gram + Fuzzy) | %97.5 | %0.0 | 2.986 ms | 7.712 ms | 0.0 | $0.000000 |
 
 > **Maliyet Analizi:** Aşama-1 deterministik NLP motoru (polarite/olumsuzlama + BM25 + N-gram + PPMI + yazım düzeltme) sorguların büyük bölümünü API çağrısı yapmadan `$0.000000` maliyetle çözer. Aşama-2 hafif LLM seçici (`Gemini 2.5 Flash` veya `Qwen 2.5 7B`) devreye girdiğinde dahi yalnızca `clip_id | title | tags` özeti (~1.150 giriş tokeni + ~25 çıkış tokeni) gönderildiği için sorgu başına maliyet `~$0.00008–$0.00012` seviyesinde kalır (`$0.01` kabul eşiğinin ~100 kat altında).
 

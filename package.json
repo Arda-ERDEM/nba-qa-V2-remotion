@@ -1,0 +1,34 @@
+{
+  "name": "nba-qa-remotion",
+  "version": "1.0.0",
+  "description": "> **Ders:** YZM301 — Yazılım Mühendisliği Gerçekleme ve Test (Dr. Nurettin ŞENYER)  \r > **Mimari:** Soru anında sıfır içerik üretimi · `catalog.json` içinde **53 damıtılmış basketbol kesiti (`10–60 sn`)** · Polarite (olumsuzlama) ve yazım hatası duyarlı **JEV System One NLP ön-katmanı (`src/nlp_engine.py`)** + JSON Şema/Enum kısıtlı **Gemini Flash / OpenRouter LLM seçici (`src/router.py`)**",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Arda-ERDEM/nba-qa.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Arda-ERDEM/nba-qa/issues"
+  },
+  "homepage": "https://github.com/Arda-ERDEM/nba-qa#readme",
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}

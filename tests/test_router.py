@@ -90,7 +90,7 @@ def test_tdd3_no_generation_strict_schema_and_catalog_rules(router: NbaQaRouter)
     catalog_ids = {c["clip_id"] for c in clips}
     for c in clips:
         assert {"clip_id", "source_url", "start_s", "end_s", "title", "transcript", "tags"}.issubset(c.keys())
-        assert c["source_url"].startswith("https://www.youtube.com/watch?v=")
+        assert c["source_url"].startswith("videos/") and c["source_url"].endswith(".mp4")
         duration = c["end_s"] - c["start_s"]
         assert 10 <= duration <= 60, f"{c['clip_id']} süresi 10-60 sn kuralına uymuyor ({duration} sn)"
 
@@ -143,10 +143,11 @@ def test_llm_timeout_graceful_fallback(router: NbaQaRouter, monkeypatch: pytest.
     assert res_unknown["fallback"] is True
 
 
-def test_zero_local_video_files_and_fastapi_smoke() -> None:
-    forbidden = {".mp4", ".webm", ".mov", ".mkv", ".avi"}
-    found = [p.name for p in SUB_DIR.rglob("*") if p.is_file() and p.suffix.lower() in forbidden]
-    assert found == []
+def test_remotion_local_video_files_and_fastapi_smoke() -> None:
+    videos_dir = SUB_DIR / "videos"
+    assert videos_dir.exists(), "Remotion videos/ klasörü bulunmalıdır."
+    mp4_files = list(videos_dir.glob("*.mp4"))
+    assert len(mp4_files) >= 1, "En az bir Remotion MP4 dosyası render edilmiş olmalıdır."
 
     from fastapi.testclient import TestClient
     import app as nba_app
